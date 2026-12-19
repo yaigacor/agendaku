@@ -1,0 +1,18 @@
+{
+  "name": "jadwalin-todolist",
+  "version": "1.0.0",
+  "description": "Aplikasi pengatur jadwal (To Do List) full-stack dengan Express.js dan Vanilla JS.",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "express": "^5.1.0"
+  }
+}
