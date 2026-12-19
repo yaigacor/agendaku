@@ -28,11 +28,31 @@ function formatDueDate(isoDate, completed) {
   const [y, m, d] = isoDate.split('-').map(Number);
   const formatted = shortDateFormatter.format(new Date(y, m - 1, d));
 
-  if (completed) return { text: formatted, overdue: false };
-  if (diff < 0) return { text: `Terlewat (${formatted})`, overdue: true };
-  if (diff === 0) return { text: 'Hari ini', overdue: false };
-  if (diff === 1) return { text: 'Besok', overdue: false };
-  return { text: formatted, overdue: false };
+  if (completed) return { text: formatted, state: '' };
+  if (diff < 0) return { text: `Terlewat · ${formatted}`, state: 'is-overdue' };
+  if (diff === 0) return { text: 'Hari ini', state: 'is-today' };
+  if (diff === 1) return { text: 'Besok', state: '' };
+  return { text: formatted, state: '' };
+}
+
+function createIcon(pathData) {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('width', '15');
+  svg.setAttribute('height', '15');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('fill', 'none');
+  svg.setAttribute('stroke', 'currentColor');
+  svg.setAttribute('stroke-width', '1.9');
+  svg.setAttribute('stroke-linecap', 'round');
+  svg.setAttribute('stroke-linejoin', 'round');
+  svg.setAttribute('aria-hidden', 'true');
+
+  for (const d of pathData) {
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('d', d);
+    svg.appendChild(path);
+  }
+  return svg;
 }
 
 export function formatTodayLabel() {
@@ -75,45 +95,63 @@ export function createTaskElement(task) {
     content.appendChild(note);
   }
 
-  const metaParts = [];
+  const meta = document.createElement('div');
+  meta.className = 'task-meta';
+
+  const priority = document.createElement('span');
+  priority.className = `badge badge-priority priority-${task.priority}`;
+  const dot = document.createElement('span');
+  dot.className = 'badge-dot';
+  dot.setAttribute('aria-hidden', 'true');
+  priority.append(dot, PRIORITY_LABEL[task.priority] || 'Sedang');
+  meta.appendChild(priority);
+
   if (task.dueDate) {
     const due = formatDueDate(task.dueDate, task.completed);
-    const span = document.createElement('span');
-    if (due.overdue) span.className = 'is-overdue';
-    span.textContent = due.text;
-    metaParts.push(span);
-  }
-  if (task.priority && task.priority !== 'medium') {
-    metaParts.push(document.createTextNode(`Prioritas ${PRIORITY_LABEL[task.priority].toLowerCase()}`));
-  }
-  if (task.category) {
-    metaParts.push(document.createTextNode(task.category));
+    const dueBadge = document.createElement('span');
+    dueBadge.className = `badge badge-due${due.state ? ` ${due.state}` : ''}`;
+    dueBadge.textContent = due.text;
+    meta.appendChild(dueBadge);
   }
 
-  if (metaParts.length > 0) {
-    const meta = document.createElement('p');
-    meta.className = 'task-meta';
-    metaParts.forEach((node, index) => {
-      if (index > 0) meta.appendChild(document.createTextNode(' · '));
-      meta.appendChild(node);
-    });
-    content.appendChild(meta);
+  if (task.category) {
+    const cat = document.createElement('span');
+    cat.className = 'badge';
+    cat.textContent = task.category;
+    meta.appendChild(cat);
   }
+
+  content.appendChild(meta);
 
   const actions = document.createElement('div');
   actions.className = 'task-actions';
 
   const editBtn = document.createElement('button');
   editBtn.type = 'button';
-  editBtn.className = 'text-btn';
+  editBtn.className = 'icon-btn';
   editBtn.dataset.action = 'edit';
-  editBtn.textContent = 'Edit';
+  editBtn.setAttribute('aria-label', `Edit "${task.title}"`);
+  editBtn.appendChild(
+    createIcon([
+      'M12 20h9',
+      'M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z',
+    ])
+  );
 
   const deleteBtn = document.createElement('button');
   deleteBtn.type = 'button';
-  deleteBtn.className = 'text-btn text-danger';
+  deleteBtn.className = 'icon-btn is-danger';
   deleteBtn.dataset.action = 'delete';
-  deleteBtn.textContent = 'Hapus';
+  deleteBtn.setAttribute('aria-label', `Hapus "${task.title}"`);
+  deleteBtn.appendChild(
+    createIcon([
+      'M3 6h18',
+      'M8 6V4h8v2',
+      'M19 6l-1 14H6L5 6',
+      'M10 11v6',
+      'M14 11v6',
+    ])
+  );
 
   actions.append(editBtn, deleteBtn);
   li.append(checkbox, content, actions);

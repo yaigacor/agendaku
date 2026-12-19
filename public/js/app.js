@@ -20,6 +20,7 @@ const state = {
 const el = {
   todayLabel: document.getElementById('today-label'),
   summaryText: document.getElementById('summary-text'),
+  progressFill: document.getElementById('progress-fill'),
   createForm: document.getElementById('create-form'),
   taskTitle: document.getElementById('task-title'),
   taskDue: document.getElementById('task-due'),
@@ -27,11 +28,11 @@ const el = {
   taskCategory: document.getElementById('task-category'),
   taskDescription: document.getElementById('task-description'),
   toggleOptionsBtn: document.getElementById('toggle-options-btn'),
-  composerOptions: document.getElementById('composer-options'),
+  notePanel: document.getElementById('note-panel'),
   submitBtn: document.getElementById('submit-btn'),
   createError: document.getElementById('create-error'),
   categorySuggestions: document.getElementById('category-suggestions'),
-  tabs: Array.from(document.querySelectorAll('.tab')),
+  tabs: Array.from(document.querySelectorAll('.seg-btn')),
   countAll: document.getElementById('count-all'),
   countActive: document.getElementById('count-active'),
   countCompleted: document.getElementById('count-completed'),
@@ -44,6 +45,7 @@ const el = {
   taskList: document.getElementById('task-list'),
   emptyState: document.getElementById('empty-state'),
   emptyTitle: document.getElementById('empty-title'),
+  emptyDesc: document.getElementById('empty-desc'),
   resetFilterBtn: document.getElementById('reset-filter-btn'),
   listFooter: document.getElementById('list-footer'),
   footerNote: document.getElementById('footer-note'),
@@ -134,12 +136,14 @@ function render() {
   el.countActive.textContent = String(meta.active);
   el.countCompleted.textContent = String(meta.completed);
 
-  const mode = api.isLocalMode() ? ' (lokal)' : '';
-  if (meta.total === 0) {
-    el.summaryText.textContent = `0 tugas${mode}`;
-  } else {
-    el.summaryText.textContent = `${meta.active} aktif, ${meta.completed} selesai${mode}`;
-  }
+  const percent = meta.total > 0 ? Math.round((meta.completed / meta.total) * 100) : 0;
+  el.progressFill.style.width = `${percent}%`;
+
+  const mode = api.isLocalMode() ? ' · lokal' : '';
+  el.summaryText.textContent =
+    meta.total === 0
+      ? `Belum ada tugas${mode}`
+      : `${meta.completed}/${meta.total} selesai${mode}`;
 
   el.toggleFiltersBtn.classList.toggle('has-active', hasExtraFilters());
   el.toggleFiltersBtn.textContent = hasExtraFilters() ? 'Filter •' : 'Filter';
@@ -154,9 +158,11 @@ function render() {
   if (isEmpty) {
     if (meta.total === 0) {
       el.emptyTitle.textContent = 'Belum ada tugas.';
+      el.emptyDesc.textContent = 'Mulai catat tugas pertamamu di atas.';
       el.resetFilterBtn.hidden = true;
     } else {
       el.emptyTitle.textContent = 'Tidak ada tugas yang cocok.';
+      el.emptyDesc.textContent = 'Coba ubah pencarian atau reset filter.';
       el.resetFilterBtn.hidden = !hasActiveFilters();
     }
   }
@@ -165,7 +171,7 @@ function render() {
   el.footerNote.textContent =
     meta.filtered === meta.total
       ? `${meta.total} tugas`
-      : `${meta.filtered} dari ${meta.total} tugas`;
+      : `Menampilkan ${meta.filtered} dari ${meta.total} tugas`;
 
   el.clearCompletedBtn.hidden = meta.completed === 0;
   el.clearConfirm.hidden = true;
@@ -183,12 +189,10 @@ async function loadTasks() {
   }
 }
 
-function setOptionsOpen(open) {
-  el.composerOptions.hidden = !open;
+function setNoteOpen(open) {
+  el.notePanel.hidden = !open;
   el.toggleOptionsBtn.setAttribute('aria-expanded', String(open));
-  el.toggleOptionsBtn.textContent = open
-    ? '− Sembunyikan opsi'
-    : '+ Opsi (tenggat, prioritas, catatan)';
+  el.toggleOptionsBtn.textContent = open ? '− Tutup catatan' : '+ Catatan';
 }
 
 async function handleCreate(event) {
@@ -214,7 +218,7 @@ async function handleCreate(event) {
 
     el.createForm.reset();
     el.taskPriority.value = 'medium';
-    setOptionsOpen(false);
+    setNoteOpen(false);
     await loadTasks();
     el.taskTitle.focus();
   } catch (err) {
@@ -336,7 +340,9 @@ function bindEvents() {
   el.createForm.addEventListener('submit', handleCreate);
 
   el.toggleOptionsBtn.addEventListener('click', () => {
-    setOptionsOpen(el.composerOptions.hidden);
+    const open = el.notePanel.hidden;
+    setNoteOpen(open);
+    if (open) el.taskDescription.focus();
   });
 
   el.toggleFiltersBtn.addEventListener('click', () => {

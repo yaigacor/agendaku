@@ -3,120 +3,143 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Jadwalin</title>
-  <meta name="description" content="Daftar tugas harian sederhana.">
+  <title>Jadwalin — Daftar Tugas</title>
+  <meta name="description" content="Aplikasi pengatur jadwal harian.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./css/style.css">
 </head>
 <body>
-  <div class="container">
+  <div class="shell">
     <header class="header">
-      <div class="header-left">
-        <h1>Jadwalin</h1>
-        <p class="subtitle" id="today-label"></p>
+      <div class="header-main">
+        <div>
+          <p class="date-label" id="today-label"></p>
+          <h1 class="title">Jadwalin</h1>
+        </div>
+        <div class="progress-box" aria-live="polite">
+          <span class="progress-text" id="summary-text">Memuat...</span>
+          <div class="progress-track" aria-hidden="true">
+            <div class="progress-fill" id="progress-fill"></div>
+          </div>
+        </div>
       </div>
-      <p class="summary" id="summary-text" aria-live="polite">Memuat...</p>
     </header>
 
-    <main>
-      <form class="add-form" id="create-form" novalidate>
-        <div class="add-row">
-          <label for="task-title" class="sr-only">Judul tugas</label>
-          <input
-            id="task-title"
-            name="title"
-            type="text"
-            maxlength="120"
-            placeholder="Tambah tugas baru..."
-            autocomplete="off"
-            required
-          >
-          <button type="submit" class="btn btn-primary" id="submit-btn">Tambah</button>
-        </div>
+    <main class="main">
+      <section class="card composer" aria-label="Tambah tugas baru">
+        <form id="create-form" novalidate>
+          <div class="composer-row">
+            <label for="task-title" class="sr-only">Judul tugas</label>
+            <input
+              id="task-title"
+              name="title"
+              type="text"
+              maxlength="120"
+              placeholder="Apa yang perlu dikerjakan?"
+              autocomplete="off"
+              required
+            >
+            <button type="submit" class="btn btn-primary" id="submit-btn">Tambah</button>
+          </div>
 
-        <div class="add-toggle-row">
-          <button
-            type="button"
-            class="text-btn"
-            id="toggle-options-btn"
-            aria-expanded="false"
-            aria-controls="composer-options"
-          >
-            + Opsi (tenggat, prioritas, catatan)
-          </button>
-        </div>
-
-        <div class="add-options" id="composer-options" hidden>
-          <div class="options-grid">
-            <label class="field">
-              <span>Tenggat</span>
-              <input id="task-due" name="dueDate" type="date">
+          <div class="composer-meta">
+            <label class="chip-input" title="Tenggat">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="18" rx="2"/>
+                <path d="M16 2v4M8 2v4M3 10h18"/>
+              </svg>
+              <input id="task-due" name="dueDate" type="date" aria-label="Tenggat">
             </label>
 
-            <label class="field">
-              <span>Prioritas</span>
-              <select id="task-priority" name="priority">
+            <label class="chip-input" title="Prioritas">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/>
+                <line x1="4" y1="22" x2="4" y2="15"/>
+              </svg>
+              <select id="task-priority" name="priority" aria-label="Prioritas">
                 <option value="low">Rendah</option>
                 <option value="medium" selected>Sedang</option>
                 <option value="high">Tinggi</option>
               </select>
             </label>
 
-            <label class="field">
-              <span>Kategori</span>
+            <label class="chip-input" title="Kategori">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/>
+                <line x1="7" y1="7" x2="7.01" y2="7"/>
+              </svg>
               <input
                 id="task-category"
                 name="category"
                 type="text"
                 maxlength="32"
                 list="category-suggestions"
-                placeholder="Kuliah, Proyek..."
+                placeholder="Kategori"
                 autocomplete="off"
+                aria-label="Kategori"
               >
             </label>
+
+            <button
+              type="button"
+              class="chip-btn"
+              id="toggle-options-btn"
+              aria-expanded="false"
+              aria-controls="note-panel"
+            >
+              + Catatan
+            </button>
           </div>
 
-          <label class="field">
-            <span>Catatan</span>
+          <div class="note-panel" id="note-panel" hidden>
+            <label for="task-description" class="sr-only">Catatan</label>
             <textarea
               id="task-description"
               name="description"
               rows="2"
               maxlength="500"
-              placeholder="Detail singkat (opsional)"
+              placeholder="Tambahkan detail singkat (opsional)..."
             ></textarea>
-          </label>
-        </div>
+          </div>
 
-        <p class="error-text" id="create-error" role="alert" hidden></p>
-        <datalist id="category-suggestions"></datalist>
-      </form>
+          <p class="error-text" id="create-error" role="alert" hidden></p>
+          <datalist id="category-suggestions"></datalist>
+        </form>
+      </section>
 
-      <section class="toolbar" aria-label="Filter tugas">
-        <div class="toolbar-top">
-          <div class="tabs" role="tablist" aria-label="Status tugas">
-            <button type="button" class="tab is-active" role="tab" aria-selected="true" data-status="all">
-              Semua <span class="count" id="count-all">0</span>
+      <section class="toolbar" aria-label="Filter dan pencarian">
+        <div class="toolbar-row">
+          <div class="segmented" role="tablist" aria-label="Status tugas">
+            <button type="button" class="seg-btn is-active" role="tab" aria-selected="true" data-status="all">
+              Semua <span class="seg-count" id="count-all">0</span>
             </button>
-            <button type="button" class="tab" role="tab" aria-selected="false" data-status="active">
-              Aktif <span class="count" id="count-active">0</span>
+            <button type="button" class="seg-btn" role="tab" aria-selected="false" data-status="active">
+              Aktif <span class="seg-count" id="count-active">0</span>
             </button>
-            <button type="button" class="tab" role="tab" aria-selected="false" data-status="completed">
-              Selesai <span class="count" id="count-completed">0</span>
+            <button type="button" class="seg-btn" role="tab" aria-selected="false" data-status="completed">
+              Selesai <span class="seg-count" id="count-completed">0</span>
             </button>
           </div>
 
-          <div class="toolbar-right">
-            <label for="search-input" class="sr-only">Cari tugas</label>
-            <input
-              id="search-input"
-              class="search-input"
-              type="search"
-              placeholder="Cari..."
-              autocomplete="off"
-            >
+          <div class="toolbar-actions">
+            <label class="search-box">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"/>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+              </svg>
+              <input
+                id="search-input"
+                type="search"
+                placeholder="Cari tugas..."
+                autocomplete="off"
+                aria-label="Cari tugas"
+              >
+            </label>
             <button
               type="button"
-              class="text-btn filter-toggle"
+              class="btn-filter"
               id="toggle-filters-btn"
               aria-expanded="false"
               aria-controls="extra-filters"
@@ -146,23 +169,26 @@
         </div>
       </section>
 
-      <section aria-label="Daftar tugas">
+      <section class="card list-card" aria-label="Daftar tugas">
         <ul class="task-list" id="task-list"></ul>
 
         <div class="empty-state" id="empty-state" hidden>
-          <p id="empty-title">Belum ada tugas.</p>
-          <button type="button" class="text-btn" id="reset-filter-btn" hidden>Reset filter</button>
+          <p class="empty-title" id="empty-title">Belum ada tugas.</p>
+          <p class="empty-desc" id="empty-desc">Mulai catat tugas pertamamu di atas.</p>
+          <button type="button" class="btn btn-secondary" id="reset-filter-btn" hidden>
+            Reset filter
+          </button>
         </div>
 
         <footer class="list-footer" id="list-footer" hidden>
           <span id="footer-note"></span>
           <div class="clear-wrap">
             <button type="button" class="text-btn text-danger" id="clear-completed-btn">
-              Hapus selesai
+              Bersihkan yang selesai
             </button>
             <span class="confirm-inline" id="clear-confirm" hidden>
-              Hapus semua selesai?
-              <button type="button" class="text-btn text-danger" id="confirm-clear-btn">Ya</button>
+              Hapus semua yang selesai?
+              <button type="button" class="text-btn text-danger" id="confirm-clear-btn">Ya, hapus</button>
               <button type="button" class="text-btn" id="cancel-clear-btn">Batal</button>
             </span>
           </div>
@@ -175,7 +201,11 @@
     <form id="edit-form" method="dialog" novalidate>
       <div class="modal-head">
         <h2 id="edit-dialog-title">Edit tugas</h2>
-        <button type="button" class="text-btn" id="close-edit-btn" aria-label="Tutup">Tutup</button>
+        <button type="button" class="icon-btn" id="close-edit-btn" aria-label="Tutup">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M18 6L6 18M6 6l12 12"/>
+          </svg>
+        </button>
       </div>
 
       <div class="modal-body">
@@ -189,7 +219,7 @@
           <textarea id="edit-description" name="description" rows="3" maxlength="500" placeholder="Opsional"></textarea>
         </label>
 
-        <div class="options-grid">
+        <div class="field-grid">
           <label class="field">
             <span>Tenggat</span>
             <input id="edit-due" name="dueDate" type="date">
@@ -212,14 +242,14 @@
 
         <label class="check-row">
           <input id="edit-completed" name="completed" type="checkbox">
-          <span>Sudah selesai</span>
+          <span>Tandai sebagai selesai</span>
         </label>
 
         <p class="error-text" id="edit-error" role="alert" hidden></p>
       </div>
 
       <div class="modal-foot">
-        <button type="button" class="btn btn-ghost" id="cancel-edit-btn">Batal</button>
+        <button type="button" class="btn btn-secondary" id="cancel-edit-btn">Batal</button>
         <button type="submit" class="btn btn-primary" id="save-edit-btn">Simpan</button>
       </div>
     </form>
