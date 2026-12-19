@@ -3,7 +3,7 @@ import app from './src/app.js';
 const PORT = Number(process.env.PORT) || 3000;
 
 const server = app.listen(PORT, () => {
-  console.log(`Jadwalin berjalan di http://localhost:${PORT}`);
+  console.log(`Agendaku berjalan di http://localhost:${PORT}`);
 });
 
 function shutdown(signal) {

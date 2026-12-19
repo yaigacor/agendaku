@@ -1,4 +1,4 @@
-# Jadwalin — To Do List
+# Agendaku — To Do List
 
 Aplikasi pengatur jadwal (To Do List) full-stack untuk Soal 3 (Studi Kasus II) Web Development Assignment GDGoC UNSRI.
 

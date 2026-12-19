@@ -1,5 +1,5 @@
 {
-  "name": "jadwalin-todolist",
+  "name": "agendaku-todolist",
   "version": "1.0.0",
   "description": "Aplikasi pengatur jadwal (To Do List) full-stack dengan Express.js dan Vanilla JS.",
   "type": "module",

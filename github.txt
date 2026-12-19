@@ -1,2 +1,2 @@
 Isi dengan URL repository GitHub publik Anda, contoh:
-https://github.com/username/jadwalin-todolist
+https://github.com/username/agendaku-todolist

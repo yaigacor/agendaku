@@ -1,5 +1,5 @@
 const BASE = '/api/tasks';
-const STORAGE_KEY = 'jadwalin_tasks_v1';
+const STORAGE_KEY = 'agendaku_tasks_v1';
 const PRIORITY_RANK = { high: 0, medium: 1, low: 2 };
 
 let useLocalFallback = false;

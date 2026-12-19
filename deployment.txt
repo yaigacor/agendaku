@@ -1,2 +1,2 @@
 Isi dengan URL deployment jika sudah di-deploy (opsional), contoh:
-https://jadwalin-todolist.onrender.com
+https://agendaku-todolist.onrender.com
